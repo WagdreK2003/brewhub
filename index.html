@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BrewHub Cafe Management</title>
+    <!-- Use Inter font from Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7fafc;
+        }
+        /* Custom scrollbar for better aesthetics */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e2e8f0;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+        .page-link.active-link {
+            background-color: #fce5d4; /* A warm, inviting color */
+            color: #79432d; /* Dark brown for contrast */
+            font-weight: 600;
+        }
+        .order-item-enter {
+            opacity: 0;
+            transform: translateX(20px);
+        }
+        .order-item-enter-active {
+            opacity: 1;
+            transform: translateX(0);
+            transition: opacity 300ms ease-out, transform 300ms ease-out;
+        }
+        .gradient-card {
+            background-image: linear-gradient(135deg, #fef3e3, #f0e6da);
+        }
+
+        /* --- Dynamic Loading Screen Styles --- */
+        #loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #fdf2e8; /* Warm, off-white background */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            transition: opacity 0.5s ease-out;
+        }
+        #loading-screen.fade-out {
+            opacity: 0;
+        }
+        
+    </style>
+</head>
+<body class="flex bg-gray-100 min-h-screen">
+
+    <!-- Dynamic Loading Screen -->
+    <div id="loading-screen">
+        <div class="relative flex flex-col items-center">
+            <i class="fa-solid fa-mug-saucer text-6xl text-amber-500 animate-bounce"></i>
+            <h1 class="text-4xl font-extrabold text-gray-800 mt-8">BrewHub</h1>
+        </div>
+        <p class="mt-4 text-gray-600">Preparing your perfect brew...</p>
+    </div>
+
+    <!-- Sidebar for navigation -->
+    <aside id="sidebar" class="bg-gray-800 text-gray-200 w-64 min-h-screen p-6 fixed z-50 transition-transform duration-300 transform -translate-x-full">
+        <div class="flex items-center mb-8 space-x-2">
+            <!-- Close button for the sidebar -->
+            <button id="close-sidebar" class="text-gray-400 hover:text-white">
+                <i class="fa-solid fa-times h-6 w-6"></i>
+            </button>
+        </div>
+        <nav class="space-y-4">
+            <a href="#" data-page="dashboard" class="page-link flex items-center p-3 rounded-lg hover:bg-gray-700 transition-colors">
+                <i class="fa-solid fa-gauge mr-3"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="#" data-page="pos" class="page-link flex items-center p-3 rounded-lg hover:bg-gray-700 transition-colors">
+                <i class="fa-solid fa-cash-register mr-3"></i>
+                <span>Point of Sale</span>
+            </a>
+            <a href="#" data-page="menu" class="page-link flex items-center p-3 rounded-lg hover:bg-gray-700 transition-colors">
+                <i class="fa-solid fa-book-open mr-3"></i>
+                <span>Menu Management</span>
+            </a>
+            <a href="#" data-page="inventory" class="page-link flex items-center p-3 rounded-lg hover:bg-gray-700 transition-colors">
+                <i class="fa-solid fa-boxes-stacked mr-3"></i>
+                <span>Inventory</span>
+            </a>
+            <a href="#" data-page="reports" class="page-link flex items-center p-3 rounded-lg hover:bg-gray-700 transition-colors">
+                <i class="fa-solid fa-chart-line mr-3"></i>
+                <span>Sales Reports</span>
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 transition-all duration-300" id="main-content" style="display: none;">
+        
+        <!-- Persistent Header -->
+        <header class="sticky top-0 bg-white p-4 shadow-md flex items-center z-40">
+            <button id="open-sidebar" class="p-2 text-gray-700 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 rounded-full">
+                <i class="fa-solid fa-bars h-6 w-6"></i>
+            </button>
+            <div class="ml-4 flex items-center space-x-2">
+                <i class="fa-solid fa-mug-saucer text-2xl text-amber-500"></i>
+                <h1 class="text-2xl font-bold text-gray-900">BrewHub</h1>
+            </div>
+        </header>
+
+        <main class="p-8">
+            <!-- Dynamic Content Pages -->
+
+            <!-- Dashboard Page -->
+            <section id="dashboard-page" class="page-content" style="display: none;">
+                <h2 class="text-3xl font-extrabold text-gray-900 mb-6">Dashboard</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-white p-6 rounded-xl shadow-md border border-gray-200 transition-transform transform hover:scale-105 gradient-card">
+                        <h3 class="text-lg font-semibold text-gray-600">Today's Sales</h3>
+                        <p class="text-4xl font-bold text-green-700 mt-2">$1,250.00</p>
+                        <p class="text-sm text-gray-500 mt-1">+12% from yesterday</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-md border border-gray-200 transition-transform transform hover:scale-105 gradient-card">
+                        <h3 class="text-lg font-semibold text-gray-600">Active Orders</h3>
+                        <p class="text-4xl font-bold text-amber-600 mt-2">15</p>
+                        <p class="text-sm text-gray-500 mt-1">Ready to be served</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-md border border-gray-200 transition-transform transform hover:scale-105 gradient-card">
+                        <h3 class="text-lg font-semibold text-gray-600">Low Stock Items</h3>
+                        <p class="text-4xl font-bold text-red-600 mt-2">3</p>
+                        <p class="text-sm text-gray-500 mt-1">Action required</p>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-md border border-gray-200">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">Daily Sales Trend (Placeholder)</h3>
+                    <div class="w-full h-64 bg-gray-200 flex items-center justify-center rounded-lg">
+                        <p class="text-gray-500">
+                            <i class="fa-solid fa-chart-line fa-4x text-gray-400"></i>
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Point of Sale Page -->
+            <section id="pos-page" class="page-content" style="display: block;">
+                <h2 class="text-3xl font-extrabold text-gray-900 mb-6">Point of Sale</h2>
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Menu Panel -->
+                    <div class="lg:col-span-2 bg-white p-6 rounded-xl shadow-md border border-gray-200 overflow-y-auto max-h-[80vh]">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-xl font-bold text-gray-800">Menu</h3>
+                            <div class="relative">
+                                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                                <input type="text" placeholder="Search menu..." class="pl-10 p-2 border rounded-lg focus:ring-2 focus:ring-orange-500">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4" id="menu-items">
+                            <!-- Menu items will be populated here by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Order Panel -->
+                    <div class="lg:col-span-1 flex flex-col h-full">
+                        <div class="bg-white p-6 rounded-xl shadow-md border border-gray-200 flex-grow flex flex-col">
+                            <h3 class="text-xl font-bold text-gray-800 mb-4">Current Order</h3>
+                            <div class="flex-grow overflow-y-auto border-b border-gray-200 mb-4" id="order-list">
+                                <p class="text-gray-500 text-center py-8">No items in the order.</p>
+                            </div>
+                            <div class="space-y-2">
+                                <div class="flex justify-between font-semibold text-gray-700">
+                                    <span>Subtotal:</span>
+                                    <span id="subtotal">$0.00</span>
+                                </div>
+                                <div class="flex justify-between font-semibold text-gray-700">
+                                    <span>Tax (10%):</span>
+                                    <span id="tax">$0.00</span>
+                                </div>
+                                <div class="flex justify-between font-bold text-2xl text-gray-900">
+                                    <span>Total:</span>
+                                    <span id="total">$0.00</span>
+                                </div>
+                            </div>
+                            <div class="mt-6 space-y-4">
+                                <button class="w-full bg-green-600 text-white font-bold py-3 rounded-lg shadow-lg hover:bg-green-700 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-green-500">
+                                    <i class="fa-solid fa-credit-card mr-2"></i> Process Payment
+                                </button>
+                                <button class="w-full bg-amber-500 text-white font-bold py-3 rounded-lg shadow-lg hover:bg-amber-600 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                                    <i class="fa-solid fa-pause mr-2"></i> Hold Order
+                                </button>
+                                <button id="cancel-order" class="w-full bg-rose-600 text-white font-bold py-3 rounded-lg shadow-lg hover:bg-rose-700 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-rose-500">
+                                    <i class="fa-solid fa-trash-can mr-2"></i> Cancel Order
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Menu Management Page -->
+            <section id="menu-page" class="page-content" style="display: none;">
+                <h2 class="text-3xl font-extrabold text-gray-900 mb-6">Menu Management</h2>
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Add New Item Form -->
+                    <div class="lg:col-span-1 bg-white p-6 rounded-xl shadow-md border border-gray-200 h-fit">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">Add New Menu Item</h3>
+                        <form id="add-item-form" class="space-y-4">
+                            <div>
+                                <label for="itemName" class="block text-sm font-medium text-gray-700">Item Name</label>
+                                <input type="text" id="itemName" name="itemName" required class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-amber-500 focus:border-amber-500">
+                            </div>
+                            <div>
+                                <label for="itemPrice" class="block text-sm font-medium text-gray-700">Price ($)</label>
+                                <input type="number" id="itemPrice" name="itemPrice" required step="0.01" class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-amber-500 focus:border-amber-500">
+                            </div>
+                            <div>
+                                <label for="itemImage" class="block text-sm font-medium text-gray-700">Image URL</label>
+                                <input type="url" id="itemImage" name="itemImage" class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-amber-500 focus:border-amber-500">
+                            </div>
+                            <button type="submit" class="w-full bg-amber-600 text-white font-bold py-3 rounded-lg shadow-lg hover:bg-amber-700 transition-colors duration-200">
+                                <i class="fa-solid fa-plus mr-2"></i> Add Item
+                            </button>
+                        </form>
+                    </div>
+                    
+                    <!-- Existing Menu Items -->
+                    <div class="lg:col-span-2 bg-white p-6 rounded-xl shadow-md border border-gray-200 overflow-y-auto max-h-[80vh]">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">Existing Menu Items</h3>
+                        <div id="existing-menu-items" class="space-y-4">
+                            <!-- Items will be populated here -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Inventory Tracking Page -->
+            <section id="inventory-page" class="page-content" style="display: none;">
+                <h2 class="text-3xl font-extrabold text-gray-900 mb-6">Inventory Tracking</h2>
+                <div class="bg-white p-6 rounded-xl shadow-md border border-gray-200 overflow-y-auto max-h-[80vh]">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">Current Stock Levels</h3>
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Item</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Quantity</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Unit</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200" id="inventory-table-body">
+                            <!-- Inventory items will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Sales Reports Page -->
+            <section id="reports-page" class="page-content" style="display: none;">
+                <h2 class="text-3xl font-extrabold text-gray-900 mb-6">Sales Reports</h2>
+                <div class="bg-white p-6 rounded-xl shadow-md border border-gray-200">
+                    <h3 class="text-xl font-bold text-gray-800 mb-4">Monthly Sales Report (Placeholder)</h3>
+                    <div class="w-full h-64 bg-gray-200 flex items-center justify-center rounded-lg">
+                        <p class="text-gray-500">
+                            <i class="fa-solid fa-chart-pie fa-4x text-gray-400"></i>
+                        </p>
+                    </div>
+                    <div class="mt-8">
+                        <h4 class="text-lg font-semibold text-gray-800">Top Selling Items (This Month)</h4>
+                        <ul class="mt-4 space-y-2 text-gray-600">
+                            <li><i class="fa-solid fa-award text-amber-500 mr-2"></i> 1. Espresso - 150 units</li>
+                            <li><i class="fa-solid fa-award text-gray-400 mr-2"></i> 2. Latte - 120 units</li>
+                            <li><i class="fa-solid fa-award text-amber-800 mr-2"></i> 3. Blueberry Muffin - 85 units</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    
+    <!-- Custom Modal for Confirmation/Messages -->
+    <div id="modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden items-center justify-center z-[100]">
+        <div class="bg-white p-8 rounded-lg shadow-xl max-w-sm w-full">
+            <h3 id="modal-title" class="text-xl font-bold mb-4"></h3>
+            <p id="modal-message" class="text-gray-700 mb-6"></p>
+            <div class="flex justify-end space-x-4">
+                <button id="modal-cancel" class="px-4 py-2 bg-gray-300 rounded-lg hover:bg-gray-400">Cancel</button>
+                <button id="modal-confirm" class="px-4 py-2 bg-rose-600 text-white rounded-lg hover:bg-rose-700">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA ---        
+
+        let currentOrder = [];
+        const TAX_RATE = 0.10;
+
+        // --- DOM ELEMENTS ---
+        const pageLinks = document.querySelectorAll('.page-link');
+        const pageContents = document.querySelectorAll('.page-content');
+        const menuItemsContainer = document.getElementById('menu-items');
+        const orderList = document.getElementById('order-list');
+        const subtotalSpan = document.getElementById('subtotal');
+        const taxSpan = document.getElementById('tax');
+        const totalSpan = document.getElementById('total');
+        const cancelOrderButton = document.getElementById('cancel-order');
+        const existingMenuItemsContainer = document.getElementById('existing-menu-items');
+        const addItemForm = document.getElementById('add-item-form');
+        const inventoryTableBody = document.getElementById('inventory-table-body');
+        const modal = document.getElementById('modal');
+        const modalTitle = document.getElementById('modal-title');
+        const modalMessage = document.getElementById('modal-message');
+        const modalConfirmBtn = document.getElementById('modal-confirm');
+        const modalCancelBtn = document.getElementById('modal-cancel');
+        const sidebar = document.getElementById('sidebar');
+        const openSidebarBtn = document.getElementById('open-sidebar');
+        const closeSidebarBtn = document.getElementById('close-sidebar');
+        const mainContent = document.getElementById('main-content');
+        const loadingScreen = document.getElementById('loading-screen');
+
+        // Replace menuData[] and renderMenuItems()
+        async function fetchMenuItems() {
+            try {
+                const res = await fetch("http://127.0.0.1:5000/api/menu_items");
+                const data = await res.json();
+                renderMenuItems(data);
+                renderExistingMenuItems(data);
+            } catch (err) {
+                console.error("Error fetching menu items:", err);
+            }
+        }
+
+        function renderMenuItems(items) {
+            menuItemsContainer.innerHTML = '';
+            items.forEach(item => {
+                const menuItem = document.createElement('div');
+                menuItem.className = "bg-white rounded-xl shadow-sm hover:shadow-lg transition-shadow p-4 flex flex-col items-center";
+                menuItem.dataset.id = item.id;
+                menuItem.innerHTML = `
+                    <img src="${item.image || "https://placehold.co/100x100"}" class="w-24 h-24 rounded-full mb-2">
+                    <span class="text-sm font-semibold text-gray-800">${item.name}</span>
+                    <span class="text-xs text-gray-500">$${item.price.toFixed(2)}</span>
+                `;
+                menuItem.addEventListener('click', () => addItemToOrder(item));
+                menuItemsContainer.appendChild(menuItem);
+            });
+        }
+
+
+        // --- FUNCTIONS ---
+        // Function to show a custom modal instead of alert/confirm
+        function showModal(title, message, isConfirm = false, onConfirm = () => {}, onCancel = () => {}) {
+            modalTitle.textContent = title;
+            modalMessage.textContent = message;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            modalConfirmBtn.textContent = isConfirm ? 'Confirm' : 'OK';
+            modalCancelBtn.style.display = isConfirm ? 'inline-block' : 'none';
+            
+            // Re-assign event listeners to prevent multiple bindings
+            modalConfirmBtn.onclick = () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                onConfirm();
+            };
+            modalCancelBtn.onclick = () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                onCancel();
+            };
+        }
+
+        // Function to show/hide pages based on navigation
+        function showPage(pageId) {
+            pageContents.forEach(page => {
+                page.style.display = 'none';
+            });
+            document.getElementById(`${pageId}-page`).style.display = 'block';
+
+            pageLinks.forEach(link => {
+                link.classList.remove('active-link');
+            });
+            const activeLink = document.querySelector(`.page-link[data-page="${pageId}"]`);
+            if (activeLink) {
+                activeLink.classList.add('active-link');
+            }
+        }
+
+        
+
+        // Add item to the current order
+        function addItemToOrder(item) {
+            const existingItem = currentOrder.find(orderItem => orderItem.id === item.id);
+            if (existingItem) {
+                existingItem.quantity++;
+            } else {
+                currentOrder.push({ ...item, quantity: 1 });
+            }
+            renderOrderList();
+        }
+
+        // Render the current order list
+        function renderOrderList() {
+            orderList.innerHTML = '';
+            if (currentOrder.length === 0) {
+                orderList.innerHTML = '<p class="text-gray-500 text-center py-8">No items in the order.</p>';
+            } else {
+                currentOrder.forEach(item => {
+                    const orderItem = document.createElement('div');
+                    orderItem.className = "flex justify-between items-center py-2 border-b last:border-b-0 border-gray-200 order-item-enter";
+                    orderItem.innerHTML = `
+                        <div>
+                            <span class="font-medium text-gray-800">${item.name}</span>
+                            <span class="text-gray-500"> x${item.quantity}</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <span class="font-semibold text-gray-900">$${(item.price * item.quantity).toFixed(2)}</span>
+                            <button data-id="${item.id}" class="text-rose-500 hover:text-rose-700 remove-item">
+                                <i class="fa-solid fa-circle-minus"></i>
+                            </button>
+                        </div>
+                    `;
+                    orderList.appendChild(orderItem);
+                    setTimeout(() => orderItem.classList.add('order-item-enter-active'), 10);
+                });
+            }
+            updateOrderTotals();
+        }
+
+        // Update the order subtotal, tax, and total
+        function updateOrderTotals() {
+            const subtotal = currentOrder.reduce((acc, item) => acc + (item.price * item.quantity), 0);
+            const tax = subtotal * TAX_RATE;
+            const total = subtotal + tax;
+            subtotalSpan.textContent = `$${subtotal.toFixed(2)}`;
+            taxSpan.textContent = `$${tax.toFixed(2)}`;
+            totalSpan.textContent = `$${total.toFixed(2)}`;
+        }
+
+        // Render the menu management page with existing items
+        function renderExistingMenuItems() {
+            existingMenuItemsContainer.innerHTML = '';
+            menuData.forEach(item => {
+                const menuItem = document.createElement('div');
+                menuItem.className = "bg-white p-4 rounded-lg shadow-sm flex items-center justify-between border border-gray-200";
+                menuItem.innerHTML = `
+                    <div class="flex items-center space-x-4">
+                        <img src="${item.image}" alt="${item.name}" class="w-12 h-12 object-cover rounded-md">
+                        <div>
+                            <span class="font-semibold text-gray-800">${item.name}</span>
+                            <p class="text-gray-500">$${item.price.toFixed(2)}</p>
+                        </div>
+                    </div>
+                    <div class="space-x-2">
+                        <button class="px-3 py-1 text-sm bg-amber-500 text-white rounded-md hover:bg-amber-600 transition-colors">Edit</button>
+                        <button data-id="${item.id}" class="px-3 py-1 text-sm bg-rose-600 text-white rounded-md hover:bg-rose-700 transition-colors delete-menu-item">Delete</button>
+                    </div>
+                `;
+                existingMenuItemsContainer.appendChild(menuItem);
+            });
+        }
+
+        // Render the inventory table
+        // Fetch and render inventory from backend
+async function fetchInventory() {
+    try {
+        const res = await fetch("http://127.0.0.1:5000/api/inventory");
+        const items = await res.json();
+        renderInventory(items);
+    } catch (err) {
+        console.error("Error fetching inventory:", err);
+    }
+}
+
+function renderInventory(items) {
+    inventoryTableBody.innerHTML = '';
+    items.forEach(item => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td class="px-6 py-4">${item.name}</td>
+            <td class="px-6 py-4">${item.quantity}</td>
+            <td class="px-6 py-4">${item.unit}</td>
+            <td class="px-6 py-4">${item.quantity < 10 ? "Low Stock" : "In Stock"}</td>
+            <td class="px-6 py-4"><a href="#">Update</a></td>
+        `;
+        inventoryTableBody.appendChild(row);
+    });
+}
+
+
+        // --- EVENT LISTENERS ---
+        // Navigation links
+        pageLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const pageId = e.target.closest('.page-link').dataset.page;
+                showPage(pageId);
+                // Close sidebar after navigation for a cleaner experience
+                sidebar.classList.add('-translate-x-full');
+            });
+        });
+
+        // Sidebar toggle for all screen sizes
+        openSidebarBtn.addEventListener('click', () => {
+            sidebar.classList.remove('-translate-x-full');
+        });
+
+        closeSidebarBtn.addEventListener('click', () => {
+            sidebar.classList.add('-translate-x-full');
+        });
+
+        // Add item to order
+        menuItemsContainer.addEventListener('click', (e) => {
+            const itemElement = e.target.closest('div');
+            if (itemElement && itemElement.dataset.id) {
+                const itemId = parseInt(itemElement.dataset.id);
+                const item = menuData.find(i => i.id === itemId);
+                addItemToOrder(item);
+            }
+        });
+
+        // Remove item from order
+        orderList.addEventListener('click', (e) => {
+            if (e.target.closest('.remove-item')) {
+                const itemId = parseInt(e.target.closest('.remove-item').dataset.id);
+                currentOrder = currentOrder.filter(item => item.id !== itemId);
+                renderOrderList();
+            }
+        });
+
+        // Cancel order
+        cancelOrderButton.addEventListener('click', async () => {
+            showModal('Cancel Order', 'Are you sure you want to cancel this order?', true, () => {
+                currentOrder = [];
+                renderOrderList();
+                showModal('Order Cancelled', 'The order has been cancelled successfully.');
+            });
+        });
+
+        // Add new menu item form
+        addItemForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const itemName = document.getElementById('itemName').value;
+            const itemPrice = parseFloat(document.getElementById('itemPrice').value);
+            const itemImage = document.getElementById('itemImage').value;
+
+            const newItem = { name: itemName, price: itemPrice, category: "General", image: itemImage };
+
+            try {
+                const res = await fetch("http://127.0.0.1:5000/api/menu_items", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(newItem)
+                });
+                if (res.ok) {
+                    showModal('Success', `${itemName} added successfully.`);
+                    fetchMenuItems();  // refresh
+                } else {
+                    showModal('Error', 'Failed to add item.');
+                }
+            } catch (err) {
+                console.error("Error adding item:", err);
+            }
+            addItemForm.reset();
+        });
+        // ✅ DELETE MENU ITEM
+        existingMenuItemsContainer.addEventListener('click', async (e) => {
+            if (e.target.classList.contains('delete-menu-item')) {
+                const itemId = e.target.dataset.id;
+                try {
+                    await fetch(`http://127.0.0.1:5000/api/menu_items/${itemId}`, { method: "DELETE" });
+                    showModal('Deleted', 'Menu item removed.');
+                    fetchMenuItems(); // refresh after delete
+                } catch (err) {
+                    console.error("Error deleting item:", err);
+                }
+            }
+        });
+
+
+        // --- INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                loadingScreen.classList.add('fade-out');
+                setTimeout(() => {
+                    loadingScreen.style.display = 'none';
+                    mainContent.style.display = 'block';
+                    showPage('pos');
+                    fetchMenuItems();
+                    fetchInventory();
+                }, 500);
+            }, 1500);
+        });
+
+    </script>
+</body>
+</html>
